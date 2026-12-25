@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>GOTHAM STORAGE — DREAM WARDROBE</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @font-face {
   font-family: 'Seenonim';
@@ -720,16 +719,28 @@ let budget = 15000;
 let activeCat = "all";
 let selected = { outer: null, top: null, bottom: null, acc: null };
 
-// Telegram WebApp Init (if opened inside Telegram Mini App / WebView)
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  try {
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#0B0B0D");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#0B0B0D");
-  } catch (e) {}
+// Non-blocking async Telegram WebApp SDK loader (NEVER blocks page render if telegram.org is slow/throttled!)
+let tg = null;
+function initTg() {
+  if (window.Telegram && window.Telegram.WebApp) {
+    tg = window.Telegram.WebApp;
+    try {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#0B0B0D");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#0B0B0D");
+    } catch (e) {}
+  }
 }
+initTg();
+(function loadTgSdk() {
+  if (tg) return;
+  const s = document.createElement("script");
+  s.src = "https://telegram.org/js/telegram-web-app.js";
+  s.async = true;
+  s.onload = initTg;
+  document.head.appendChild(s);
+})();
 
 const fmt = n => n.toLocaleString("ru-RU") + " ₽";
 const $ = id => document.getElementById(id);
